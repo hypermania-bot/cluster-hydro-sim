@@ -22,6 +22,8 @@ void checkMassRealignment() {
   };
   s.realign();s.sanityCheck();
   for(int f=0;f<NF;++f) {
+    if(s.R[f][0]!=oldR[FS][0] || s.R[f].tail(1)[0]!=oldR[FD].tail(1)[0])
+      throw std::runtime_error("realignment changed grid endpoints");
     if(s.Menc[f].tail(1)[0]!=oldM[f].tail(1)[0])
       throw std::runtime_error("realignment changed endpoint mass");
     double sum=0;

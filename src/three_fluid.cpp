@@ -630,7 +630,7 @@ void ThreeFluidSim::realign() {
   double rMax = max({R[FS][param.N-1], R[FB][param.N-1], R[FD][param.N-1]});
     
   newR = rMin * pow(rMax / rMin, VectorXd::LinSpaced(param.N, 0.0, 1.0).array()).matrix();
-  newR[0] = rMin;
+  // Division/multiplication can round the upper endpoint away from rMax.
   newR[param.N-1] = rMax;
     
   for (int f = 0; f < NF; ++f) {
