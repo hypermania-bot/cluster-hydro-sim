@@ -10,7 +10,7 @@ radii 2, 5, 10, 20, 50, 100, and the isolated no-binary gamma=0.1/0.4 controls.
 Default gamma is 0.01; beta is 1, with no fitted conduction multiplier.
 Every case targets 170 initial stellar half-mass relaxation times, has
 one million stellar constituents, and uses the canonical Plummer initializer.
-The evolution operators are unchanged from the cumulative-mass remap branch.
+The cumulative-mass remap includes a roundoff repair for empty numerical shells.
 
 Primordial binary fraction means N_b/(N_s+N_b)=1e-6, with formation off.
 Formation cases start at M_b/M_s=1e-10 (about 5e-5 binaries).
@@ -139,7 +139,11 @@ One evolution step consists of:
    component's final enclosed mass to its pre-remap value. If its outer
    radius is smaller than the common maximum, stretch its final source
    shell to that maximum without adding mass, avoiding vacuum cells in the
-   positive-density solver. This changes neither the thermal boundary nor
+   positive-density solver. If adjacent cumulative masses round equal, walk
+   inward from the fixed total and lower the interior value to the next
+   representable value below its neighbour. This reserves a positive mass
+   increment for each shell without changing total mass; sub-ULP tail masses
+   are not physically resolved by this repair. This changes neither the thermal boundary nor
    the physical tidal-removal prescription.
 
 Formation is therefore applied before hydrostatic projection. The accepted
