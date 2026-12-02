@@ -4,16 +4,18 @@
 \providecommand{\PlanOutput}{output/plan500/plots}
 \title{20 November simulation plan: setup and numerical status}
 \author{}
-\date{2 December 2026 --- all attempted runs terminated}
+\date{2 December 2026 --- corrected campaign in progress}
 \begin{document}
 \maketitle
 \noindent
 We rerun the plan with cumulative-mass realignment, rather than reuse
 the earlier mass-losing trajectories. The requested long-time campaign
-is \emph{not complete}: none of the 58 attempts reached its time horizon.
+is \emph{not complete}: none of the original 58 attempts reached its time horizon.
 In particular, two reproducible early failures
 come from unresolved outer-shell mass differences, as described below.
-No solver operator has been modified for this campaign.
+Those attempts used the unmodified solver. A subsequently approved
+roundoff repair and the first completed long-time result are reported
+in the final section; the remaining corrected cases are still running.
 
 \section{Cases and conventions}
 The campaign contains 58 cases. The four binary prescriptions are:
@@ -206,11 +208,9 @@ The loss of local density resolution prevents completion of the tidal and
 capture runs. Preserving tiny shell masses
 without subtracting nearly equal cumulative totals, or explicitly treating
 vacuum/inactive outer cells, would change the numerical implementation.
-Neither has been applied under the instruction to leave solver internals
-unchanged. A density floor would modify mass and boundary physics and is
-not a validated substitute. Approval for a numerical change is needed
-before rerunning the affected cases. Diagnosing the distinct late failures,
-testing the repaired scheme and completing the requested long-time
+Neither was applied in the original campaign. The approved repair below
+instead reserves representable positive shell masses at fixed total mass.
+Diagnosing distinct late failures and completing the requested long-time
 comparison remain outstanding. None of those steps is replaced by the
 partial plots in this note.
 
@@ -220,4 +220,61 @@ records revision \texttt{019c9a6} and the executable hash. Build with
 \texttt{make output/run\_plan}, run \texttt{script/run\_plan.py}, and
 plot with \texttt{script/plot\_plan.py}. The failure runner is built with
 \texttt{make output/diagnose\_plan}. All generated data stay outside Git.
+
+\section{Approved roundoff repair: first long-time result}
+Revision \texttt{3639822} leaves the endpoint mass unchanged and sweeps
+inward through the remapped cumulative masses. Whenever
+$M_i\geq M_{i+1}$, it replaces $M_i$ by the immediately preceding
+representable floating-point value below $M_{i+1}$. Thus the outer pair
+is not set equal, every resolved shell has positive mass, and the total
+component mass is unchanged. This is a roundoff redistribution, not a
+physical resolution of arbitrarily small tail masses. Tests cover a
+multi-shell plateau, trace species, repeated remapping, the independently
+integrated density, and both formerly failing evolutions through
+$t/t_{\rm rh,0}=1$. All C++ checks and 26 Python tests pass.
+
+The new 500-zone campaign retains every physical setting above and
+targets $170\,t_{\rm rh,0}$ again. The isolated three-body plus tidal-capture
+case completes 47908 steps to $170.000913\,t_{\rm rh,0}$. Its maximum
+relative mass-budget residual is $1.18\times10^{-11}$ and its inferred
+number of newly formed binaries is $54306.9$. The single-star central
+density peaks at $\hat\rho_{s,c}=5.60727$ at $9.84395\,t_{\rm rh,0}$,
+then falls to $0.0176417$ at the final time. The sampled late evolution
+shows no renewed central contraction. The energy diagnostic rises by
+$0.83536|E_0|$; binary heating is active, so this is not an energy
+conservation test. Figure~\ref{fig:corrected_capture} shows this completed
+history. Resolution verification is still pending.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{output/plan500_roundoff/plots/2_both_rt0.pdf}
+\caption{Corrected 500-zone isolated run with both formation channels,
+no tide and negligible DM. Time uses the initial stellar half-mass
+relaxation time. The tiny numerical DM tracer is shown explicitly.
+The mass residual accounts for species conversion; the plotted energy
+change includes heating.}
+\label{fig:corrected_capture}
+\end{figure}
+
+Not all corrected runs succeed. With $r_{J,0}=2a$, the no-binary,
+primordial and both-formation cases terminate at approximately
+$0.634$, $0.631$ and $0.563\,t_{\rm rh,0}$, retaining respectively
+$1.99\times10^{-5}$, $2.10\times10^{-5}$ and $1.13\times10^{-4}$ of
+their initial masses. Their last proposed time steps become extremely
+small before a relaxation failure. These are numerical terminations,
+not completed long-time results or established dissolution times. Reducing
+the fractional-$U$ tolerance from $10^{-3}$ to $10^{-4}$ does not cure the
+no-binary $r_{J,0}=2a$ case: it fails after 72191 steps at
+$0.626624\,t_{\rm rh,0}$, with proposed code step
+$3.71\times10^{-144}$. Its last accepted state has positive shell masses,
+densities and energies. In the failed partial state the binary tracer's
+innermost radius changes from $48.79$ to $-23.53$, making its central
+density negative. The relaxation ordering check compares neighbouring
+radii but does not check the innermost radius against zero before the
+entropy update. This is a separate projection failure, not another empty
+outer shell; the tiny proposed time step cannot protect this projection.
+No additional solver modification has been applied. The no-binary isolated model again
+reaches the density ceiling near $15.5926\,t_{\rm rh,0}$. Other histories
+remain incomplete; no conclusion about their late recontraction is yet
+warranted.
 \end{document}
