@@ -298,6 +298,47 @@ therefore require a separate diagnosis. Other histories
 remain incomplete; no conclusion about their late recontraction is yet
 warranted.
 
+\subsection{A timestep-independent inner-boundary reset}
+The current conduction boundary row imposes
+\begin{equation}
+ U_{f,0}^{n+1}-U_{f,1}^{n+1}=0,
+\end{equation}
+independently of the timestep. Hydrostatic realignment does not generally
+produce $U_{f,0}^{n}=U_{f,1}^{n}$. With positive finite input and fixed
+coefficients, the interior changes vanish as $\Delta t\to0$, whereas
+the controller's maximum fractional change tends to
+\begin{equation}
+ \epsilon_B=\max_f\left|\frac{U_{f,1}^{n}}{U_{f,0}^{n}}-1\right|.
+\end{equation}
+Consequently, when this boundary mismatch dominates,
+\begin{equation}
+ \Delta t_{\rm next}\simeq\Delta t\,
+ \frac{\epsilon_U}{\epsilon_B}.
+\end{equation}
+If $\epsilon_B>\epsilon_U$, reducing the timestep alone cannot satisfy
+the requested change tolerance. Repeated boundary resets and projections
+can then change the numerical state even when the stored clock no longer
+advances.
+
+A standalone operator diagnostic sets every conduction, exchange and
+heating coefficient to zero, with initial $U_0=4$ and $U_{i>0}=1$.
+It measures exactly 75\% central change for $\Delta t=0$, $10^{-12}$
+and $10^{-6}$; all interior values remain unchanged. This characterizes
+the existing matrix and controller, rather than validating time
+consistency. Run it with
+\texttt{make output/diagnose\_conduction\_boundary} followed by that
+executable. No evolution operator was changed.
+
+In the last accepted rt=2 diagnostic state above, the boundary mismatches
+are 0.01552, 0.70213 and 0.01552 for singles, binaries and DM. With
+$\epsilon_U=10^{-4}$, the predicted small-step reduction factor is about
+$1.42\times10^{-4}$. This establishes a mechanism for its timestep
+collapse, separate from the later negative-radius projection. It does
+not establish the cause of every other late failure. A time-consistent
+central energy equation with zero flux at the origin would need a separate
+derivation and implementation; simply increasing the allowed fractional
+change or ignoring the first cell would not validate the current scheme.
+
 \section{Isolated equal-mass DM case}
 The supplemental 500-zone run with both formation channels and
 $M_d=M_{\star,0}$ reaches $170.000054\,t_{\rm rh,0}$ in 119719 steps.

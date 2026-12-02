@@ -10,6 +10,11 @@ indexes unique cases and preserves all attempt records. It verifies live process
 identity, distinguishes interrupted attempts from terminal results, and rejects
 mixed numerical executables. This is a coverage index, not a scientific validity
 audit: reaching the horizon alone does not establish a valid trajectory.
+`make output/diagnose_conduction_boundary` builds a standalone characterization
+of the existing inner conduction row: with all physical coefficients zero it
+still resets `U[0]` to `U[1]`, including at zero timestep. Its checks confirm
+this matrix/controller behaviour, not physical time consistency. See the
+campaign note for the resulting timestep-control limitation.
 It covers 58 cases: all 1a--5d binary/DM combinations, common initial tidal
 radii 2, 5, 10, 20, 50, 100, and the isolated no-binary gamma=0.1/0.4 controls.
 Default gamma is 0.01; beta is 1, with no fitted conduction multiplier.
