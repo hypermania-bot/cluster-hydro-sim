@@ -5,11 +5,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import json
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'script'))
 import run_plan
+import plot_plan
 from plot_output import read_parameters
 
 
@@ -59,6 +61,19 @@ class PlanTest(unittest.TestCase):
                             self.assertLess(h[-1,2],h[0,2])
                         else:
                             np.testing.assert_array_equal(c[:,10:13],0)
+                        if model==2 and dm==1 and rt==2:
+                            hh,cc,rr,status=plot_plan.load_case(target)
+                            json.dumps(plot_plan.summary(target,hh,cc,status))
+                            fig=plot_plan.case_figure('smoke',hh,cc,status,170)
+                            fig.savefig(Path(tmp)/'smoke.pdf')
+                            plot_plan.plt.close(fig)
+                            self.assertGreater((Path(tmp)/'smoke.pdf').stat().st_size,1000)
+                            # A terminal stream mismatch is corruption, not an
+                            # excuse to silently truncate the scientific history.
+                            with (target/'rates.dat').open('ab') as stream:
+                                np.zeros(3,dtype='<f8').tofile(stream)
+                            with self.assertRaisesRegex(ValueError,'unequal lengths'):
+                                plot_plan.load_case(target)
 
 
 if __name__=='__main__':
