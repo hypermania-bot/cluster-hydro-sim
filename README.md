@@ -5,6 +5,11 @@
 Build `make output/run_plan` and run
 `python3 script/run_plan.py output/plan500 --zones 500 --workers 4`.
 The campaign requires a clean committed worktree and fresh output directory.
+For split campaigns, `script/collect_plan.py CAMPAIGN... --output coverage.json`
+indexes unique cases and preserves all attempt records. It verifies live process
+identity, distinguishes interrupted attempts from terminal results, and rejects
+mixed numerical executables. This is a coverage index, not a scientific validity
+audit: reaching the horizon alone does not establish a valid trajectory.
 It covers 58 cases: all 1a--5d binary/DM combinations, common initial tidal
 radii 2, 5, 10, 20, 50, 100, and the isolated no-binary gamma=0.1/0.4 controls.
 Default gamma is 0.01; beta is 1, with no fitted conduction multiplier.
