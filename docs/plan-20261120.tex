@@ -139,6 +139,29 @@ not at the plotted core. These partial curves must not be interpreted as
 a completed long-time solution.}
 \end{figure}}{}
 
+\section{Initial CMC overlay}
+The requested $N_\star=10^6$ differs from the $10^8$ particles in
+Rodriguez et al., ApJS 258 (2022) 22, Fig.~2. We retain this requested
+choice and label both values on the overlay. We do not fit or shift
+time, radius or binary number. Published curves are extracted from the
+original PDF vector paths and its axis coordinates. In particular,
+raw binary counts must not be interpreted as a matched-$N$ test.
+The three-body-only HydroSim history has already passed $26\,t_{\rm rh,0}$;
+its later oscillations are still evolving. The plotted history is a
+snapshot of an incomplete run, not the final campaign result.
+
+\IfFileExists{output/plan500/cmc_comparison/fig2_early.pdf}{
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\textwidth]{output/plan500/cmc_comparison/fig2_early.pdf}
+\caption{Early-time overlay of plan 1a and 1c against published CMC
+Fig.~2. Solid curves are HydroSim; dashed curves are CMC. The plotted
+radii enclose 0.01, 0.1, 1, 10, 50, 90 and 99 percent of the initial
+stellar mass. Stellar particle numbers differ as specified in the text.
+The no-formation HydroSim model reaches its density ceiling; formation
+continues beyond the displayed interval.}
+\end{figure}}{}
+
 \section{Remaining checks}
 The campaign is still running. All terminal cases, including failures,
 remain in its manifest and plots; no failed case is silently restarted
@@ -153,7 +176,7 @@ vacuum/inactive outer cells, would change the numerical implementation.
 Neither has been applied under the instruction to leave solver internals
 unchanged. A density floor would modify mass and boundary physics and is
 not a validated substitute. The remaining non-failing histories, resolution
-checks, late contraction analysis and CMC comparison are still pending.
+checks, late contraction analysis and completed CMC comparison are still pending.
 
 \paragraph{Reproducibility.}
 Campaign initialization is commit \texttt{e613744}; the launched manifest
