@@ -17,15 +17,21 @@ def metrics(coarse,fine):
     # oscillations a pointwise convergence test.
     pre_end=min(14.,end)
     t=np.linspace(0,pre_end,1001)
-    def relative(column):
-        a=np.interp(t,coarse[:,1],coarse[:,column])
-        b=np.interp(t,fine[:,1],fine[:,column])
+    def relative(column,times=t):
+        a=np.interp(times,coarse[:,1],coarse[:,column])
+        b=np.interp(times,fine[:,1],fine[:,column])
         return float(np.max(np.abs(a/b-1)))
-    return dict(shared_end_trh=float(end),precollapse_end_trh=float(pre_end),
+    result=dict(shared_end_trh=float(end),precollapse_end_trh=float(pre_end),
                 precollapse_max_density_relative_difference=relative(4),
                 precollapse_max_U_relative_difference=relative(5),
                 precollapse_max_halfmass_radius_relative_difference=relative(17),
                 coarse_end_trh=float(coarse[-1,1]),fine_end_trh=float(fine[-1,1]))
+    # Include every saved timestamp in the overlap, not an extrapolated tail.
+    # For oscillatory runs these are pointwise differences, not proof of convergence.
+    shared=np.unique(np.concatenate([h[h[:,1]<=end,1] for h in (coarse,fine)]))
+    for label,column in [('density',4),('U',5),('halfmass_radius',17),('binaries',3)]:
+        result['shared_max_'+label+'_relative_difference']=relative(column,shared)
+    return result
 
 
 def main():

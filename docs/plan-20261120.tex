@@ -243,7 +243,14 @@ then falls to $0.0176417$ at the final time. The sampled late evolution
 shows no renewed central contraction. The energy diagnostic rises by
 $0.83536|E_0|$; binary heating is active, so this is not an energy
 conservation test. Figure~\ref{fig:corrected_capture} shows this completed
-history. Resolution verification is still pending.
+history. The 1000-zone run also reaches the horizon, in 127961 steps,
+with a mass-budget residual of $6.16\times10^{-11}$ and $54494.3$ births.
+Over the union of saved times in the shared interval, the maximum
+500/1000-zone differences are 0.512\% in central single-star density,
+0.318\% in dispersion squared, 0.426\% in half-mass radius and 0.346\%
+in binary count. Figure~\ref{fig:capture_resolution} gives the comparison.
+This supports the smooth expansion result for this case; it is not a
+convergence result for the oscillatory three-body-only model.
 
 \begin{figure}[htbp]
 \centering
@@ -254,6 +261,15 @@ relaxation time. The tiny numerical DM tracer is shown explicitly.
 The mass residual accounts for species conversion; the plotted energy
 change includes heating.}
 \label{fig:corrected_capture}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{output/plan_roundoff_capture_resolution/shared.pdf}
+\caption{Matched 500- and 1000-zone isolated runs with both formation
+channels through the full requested horizon. No time, radius or density
+shift has been applied.}
+\label{fig:capture_resolution}
 \end{figure}
 
 Not all corrected runs succeed. With $r_{J,0}=2a$, the no-binary,
@@ -274,7 +290,11 @@ radii but does not check the innermost radius against zero before the
 entropy update. This is a separate projection failure, not another empty
 outer shell; the tiny proposed time step cannot protect this projection.
 No additional solver modification has been applied. The no-binary isolated model again
-reaches the density ceiling near $15.5926\,t_{\rm rh,0}$. Other histories
+reaches the density ceiling near $15.5926\,t_{\rm rh,0}$. The corrected
+isolated three-body-only runs terminate at $48.7901$ (500 zones, shell
+crossing) and $45.1129\,t_{\rm rh,0}$ (1000 zones, invalid conduction
+energy), exactly as before this outer-shell repair. Those failures
+therefore require a separate diagnosis. Other histories
 remain incomplete; no conclusion about their late recontraction is yet
 warranted.
 \end{document}
