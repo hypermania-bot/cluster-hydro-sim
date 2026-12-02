@@ -16,6 +16,15 @@ from plot_output import read_parameters
 
 
 class PlanTest(unittest.TestCase):
+    def test_nonadvancing_state_is_not_duplicate_observer(self):
+        h=np.ones((3,27));h[:,0]=[0,1,1];h[:,1]=[0,2,2]
+        c=np.ones((3,17))
+        self.assertEqual(plot_plan.nonadvancing_state(h,c)['nonadvancing_state_records'],0)
+        c[2,7]=2
+        result=plot_plan.nonadvancing_state(h,c)
+        self.assertEqual(result['nonadvancing_state_records'],1)
+        self.assertEqual(result['first_nonadvancing_state_time_trh'],2)
+
     def test_outer_shell_roundoff_replays_complete(self):
         # These failed at 0.676 and 0.498 trh when adjacent masses rounded equal.
         env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1')

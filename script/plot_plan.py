@@ -44,6 +44,15 @@ def load_case(path):
     return h,c,r,status
 
 
+def nonadvancing_state(h,c):
+    # Exact duplicate observer records are harmless. Changing masses, densities
+    # or energies at the same stored code time is not resolved time evolution.
+    changed=np.any(c[1:,1:10]!=c[:-1,1:10],axis=1)
+    indices=np.flatnonzero((np.diff(h[:,0])==0)&changed)+1
+    return dict(nonadvancing_state_records=len(indices),
+                first_nonadvancing_state_time_trh=float(h[indices[0],1]) if len(indices) else None)
+
+
 def summary(path,h,c,status):
     energy=h[:,9]+h[:,10]
     peak=int(np.argmax(h[:,4]))
@@ -58,7 +67,7 @@ def summary(path,h,c,status):
         final_energy_relative_change=float((energy[-1]-energy[0])/abs(energy[0])),
         first_sample_below_1000_core_objects=float(h[core[0],1]) if len(core) else None,
         final_next_timestep_code=float(h[-1,11]),
-        initialization=read_parameters(path/'initialization'))
+        initialization=read_parameters(path/'initialization'),**nonadvancing_state(h,c))
 
 
 def case_figure(name,h,c,status,horizon):
@@ -90,7 +99,11 @@ def case_figure(name,h,c,status,horizon):
     for a in ax.flat:
         a.set_xlim(0,horizon);a.grid(alpha=.2)
     for a in ax[1]:a.set_xlabel(r'$t/t_{\rm rh,0}$')
-    fig.suptitle(f'{name}: {status.splitlines()[0]}; last accepted t/trh={t[-1]:.5g}')
+    warning=nonadvancing_state(h,c)
+    title=f'{name}: {status.splitlines()[0]}; last accepted t/trh={t[-1]:.5g}'
+    if warning['nonadvancing_state_records']:
+        title+='\nWARNING: state changes at identical stored times; unresolved evolution'
+    fig.suptitle(title)
     fig.tight_layout()
     return fig
 
@@ -99,6 +112,8 @@ def group_figure(items,title,horizon):
     fig,axs=plt.subplots(2,2,figsize=(10,7),sharex=True)
     for (name,h,c,status),color in zip(items,plt.cm.rainbow(np.linspace(0,1,len(items)))):
         label=f'{name} [{status.splitlines()[0]}]'
+        if nonadvancing_state(h,c)['nonadvancing_state_records']:
+            label+=' [unresolved time increments]'
         axs[0,0].plot(h[:,1],h[:,4]/h[0,4],color=color,label=label)
         axs[0,1].plot(h[:,1],h[:,3],color=color)
         axs[1,0].plot(h[:,1],h[:,2]/h[0,2],color=color)
