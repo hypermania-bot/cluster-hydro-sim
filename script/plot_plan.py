@@ -135,6 +135,12 @@ def main():
             loaded[name]=(name,h,c,status)
             fig=case_figure(name,h,c,status,manifest['final_trh'])
             fig.savefig(out/(name+'.pdf'));atlas.savefig(fig);plt.close(fig)
+            if h[-1,1]<.9*manifest['final_trh']:
+                # Keep the common-horizon view, but make early failures and
+                # partial histories readable rather than a vertical sliver.
+                fig=case_figure(name+' (accepted-time zoom)',h,c,status,
+                                min(manifest['final_trh'],max(.01,1.05*h[-1,1])))
+                fig.savefig(out/(name+'_zoom.pdf'));atlas.savefig(fig);plt.close(fig)
         for group in ('isolated','dark_matter','3a','3b','3c','3d','5a','5b','5c','5d'):
             selected=[c for c in manifest['cases'] if
                       (c['dm']==0 and c['rt']==0 if group=='isolated' else

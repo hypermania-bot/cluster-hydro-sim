@@ -16,6 +16,30 @@ from plot_output import read_parameters
 
 
 class PlanTest(unittest.TestCase):
+    def test_outer_shell_failure_is_explicit(self):
+        # A known limitation fixture, not an expectation that it must remain
+        # broken: a future valid completion is also accepted. A failure must
+        # retain a finite last accepted state and identify the partial state.
+        env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1')
+        with tempfile.TemporaryDirectory(dir=ROOT/'output',prefix='plan-failure-') as tmp:
+            path=Path(tmp)/'case'
+            result=subprocess.run([str(ROOT/'output/diagnose_plan'),str(path),
+                                   '0','0','10','.001','1'],env=env,
+                                  capture_output=True,text=True,timeout=120)
+            self.assertIn(result.returncode,(0,2),result.stdout+result.stderr)
+            accepted=np.fromfile(path/'last_accepted.dat').reshape(-1,3,5)
+            self.assertTrue(np.all(np.isfinite(accepted)))
+            self.assertTrue(np.all(accepted>0))
+            if result.returncode==2:
+                partial=np.fromfile(path/'failed_partial.dat').reshape(-1,3,5)
+                self.assertIn('nonfinite simulation state',(path/'diagnosis.txt').read_text())
+                zero=np.argwhere(partial[:,:,1]==0)
+                self.assertGreater(len(zero),0)
+                for j,f in zero:
+                    self.assertGreater(j,0)
+                    self.assertEqual(partial[j,f,4],partial[j-1,f,4])
+                    self.assertFalse(np.isfinite(partial[j,f,2]))
+
     def test_coverage(self):
         cases = run_plan.cases()
         self.assertEqual(len(cases), 58)

@@ -60,13 +60,17 @@ output/run_plan: test/run_plan.o $(solver_check_OBJS)
 	mkdir -p output
 	$(CXX) $(check_CXXFLAGS) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
+output/diagnose_plan: test/diagnose_plan.cpp $(solver_check_OBJS) src/plan_reproduction.hpp
+	mkdir -p output
+	$(CXX) $(check_CXXFLAGS) $(LDFLAGS) test/diagnose_plan.cpp $(solver_check_OBJS) -o $@ $(LDLIBS)
+
 test/run_plan.o: test/run_plan.cpp $(program_HPP_SRCS)
 	$(CXX) $(CPPFLAGS) $(check_CXXFLAGS) -c $< -o $@
 
 $(program_NAME): $(program_OBJS)
 	$(LINK.cc) $(program_OBJS) -o $(program_NAME) $(LDLIBS)
 
-check: $(check_NAME) check_statler check_examples check_moving output/check_heggie_hydro output/check_tidal_cutoff output/check_plan output/run_plan
+check: $(check_NAME) check_statler check_examples check_moving output/check_heggie_hydro output/check_tidal_cutoff output/check_plan output/run_plan output/diagnose_plan
 	OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ./output/check_plan
 	OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ./$(check_NAME)
 	OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ./check_statler

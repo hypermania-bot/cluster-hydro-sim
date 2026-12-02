@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\providecommand{\PlanOutput}{output/plan500/plots}
+\title{20 November simulation plan: setup and numerical status}
+\author{}
+\date{2 December 2026 --- campaign in progress}
+\begin{document}
+\maketitle
+\noindent
+We rerun the plan with cumulative-mass realignment, rather than reuse
+the earlier mass-losing trajectories. The requested long-time campaign
+is \emph{not complete}. In particular, two reproducible early failures
+come from unresolved outer-shell mass differences, as described below.
+No solver operator has been modified for this campaign.
+
+\section{Cases and conventions}
+The campaign contains 58 cases. The four binary prescriptions are:
+no binary heating or formation; a primordial binary population without
+formation; three-body formation only; and three-body plus tidal-capture
+formation. Each is run with and without dark matter, both in isolation
+and at initial tidal radii $r_{J,0}/a=2,5,10,20,50,100$. Two additional
+isolated no-binary controls use $\gamma=0.1,0.4$, compared with the default
+$\gamma=0.01$ in the encounter Coulomb logarithms. These are all the
+combinations in points 1a--5d of the plan.
+
+All cases have $N_\star=N_s+2N_b=10^6$ stellar constituents,
+$m_b=2m_s$, and target $170\,t_{\rm rh,0}$. The canonical Plummer
+initializer is used with 500 zones. The additional conduction multiplier
+is one: no collapse-time fit is applied. The primordial fraction is
+defined as $N_b/(N_s+N_b)=10^{-6}$, so that
+\begin{equation}
+ \frac{M_b}{M_s}=\frac{2\times10^{-6}}{1-10^{-6}}.
+\end{equation}
+Formation cases start at $M_b/M_s=10^{-10}$, about $5\times10^{-5}$
+binaries, rather than a finite primordial population. The no-binary
+control retains the same positive numerical tracer but disables binary
+heating and formation.
+
+In DM cases we take $M_d=M_s+M_b$, equal Plummer scale radii, and
+$m_d/m_s=10^{-10}$. In no-DM cases $M_d/M_s=10^{-16}$ and the required
+third component is a stellar-mass tracer. These are explicit initialization
+choices, not fitted parameters. The particle mass is determined from the
+initialized enclosed stellar mass: $\hat m_s=\hat M_{\star,0}/10^6$.
+All simulation state variables are dimensionless.
+
+The tidal prescription is the existing mass-scaled cutoff,
+\begin{equation}
+ r_J(t)=r_{J,0}\left[\frac{M_{\rm tot}(t)}{M_{\rm tot}(0)}\right]^{1/3},
+ \qquad \rho_f\longrightarrow(1-w\lambda\Delta\hat t)\rho_f,
+ \qquad \lambda=50.
+\end{equation}
+Here $w=1$ outside the cutoff, $w=0$ inside, and a straddling cell is
+weighted linearly in radius, exactly as implemented. The existing sink
+does not act on cell zero. There is no additional external force.
+
+\section{Clock, evolution and diagnostics}
+Let $a=r_0$ and use the analytic initial stellar Plummer half-mass radius
+$\hat r_{h,0}=(2^{2/3}-1)^{-1/2}$ and virial radius
+$\hat r_{v,0}=16/(3\pi)$. The plotting clock is
+\begin{align}
+ L_{\rm ref}&=\ln\!\left[\frac{0.4\,2\hat M_{\rm tot,0}}
+                                  {\hat m_s+\hat m_d}\right],\\
+ \frac{t}{t_{\rm rh,0}}&=\hat t\,
+ \frac{\ln(0.01N_\star)}
+ {0.414 L_{\rm ref}\sqrt{\hat M_{\star,0}}\hat r_{h,0}^{3/2}}.
+\end{align}
+This reference clock is unchanged across the $\gamma$ scan. In DM cases
+it remains a \emph{stellar reference} clock, not a measured relaxation
+time of the combined gravitating system. The same $L_{\rm ref}$ normalizes
+the initialized conduction, exchange and hard-heating coefficients.
+The old adapted pilot used an inconsistent denominator for its hot trace
+component and is excluded from all campaign results.
+
+Every runner calls the shared evolution routine: conduction, tidal loss,
+formation, hydrostatic projection, realignment, validation and timestep
+selection. The fractional-$U$ tolerance is $10^{-3}$, initial code timestep
+$10^{-6}$ and maximum timestep $0.01$. The density ceiling is $10^{20}$
+and the step limit is $10^7$. Final steps may overshoot the requested time.
+An exception, density ceiling or step limit is reported separately from
+successful arrival at the time horizon.
+
+The observers record component masses, central densities and dispersions,
+binary counts, energies, profiles and Lagrangian radii. The latter use
+fixed fractions of the \emph{initial} stellar mass; a target exceeding
+the retained stellar mass is undefined, not a zero radius. Escaped mass
+is integrated using the implemented tidal sink at every accepted step.
+The binary-mass change plus escaped binary mass measures cumulative
+formation. We independently monitor
+\begin{equation}
+ \epsilon_M=\frac{M_{\rm tot}(t)+M_{\rm escaped}(t)-M_{\rm tot}(0)}
+ {M_{\rm tot}(0)}.
+\end{equation}
+Small $\epsilon_M$ does not imply energy conservation or local positivity.
+The hydrostatic pressure reconstruction remains unchanged. Histories
+are sampled every 20 accepted steps; terminal exceptions do not append
+the invalid partial state. A separate diagnostic observer saves that
+state with an explicit failure label.
+
+\section{Verified outer-shell failure}
+Cumulative-mass remapping reconstructs density as
+\begin{equation}
+ \hat\rho_i=\frac{3(\hat M_i-\hat M_{i-1})}
+ {\hat r_i^3-\hat r_{i-1}^3}.
+\end{equation}
+If the shell mass approaches the spacing of representable cumulative
+masses, the two remapped values can round to the same number. Then
+$\rho_i=0$. The hydrostatic outer boundary gives $P_i=0$, and
+$U_i=3P_i/(2\rho_i)$ becomes NaN. This preserves the pinned total mass
+but is incompatible with the solver's strictly positive active shell.
+
+Two failure-state replays confirm this mechanism. Just before failure,
+the last shell mass is \emph{exactly one floating-point spacing} of the
+component's cumulative mass; in the failed state its difference is zero.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Case & Component & $t/t_{\rm rh,0}$ & Last valid shell mass & $r/a$\\
+\midrule
+$r_{J,0}=10a$, no binaries & Single & 0.675712 & $5.5511\times10^{-17}$ & 1047.85\\
+Isolated, both formation channels & Binary & 0.497941 & $1.0842\times10^{-19}$ & 1052.33\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both replays reproduce the corresponding campaign failures with the
+unchanged operators. Reducing the tolerance to $10^{-4}$ does not cure
+the problem: the two controls fail at 0.619543 and 0.161948, respectively.
+Thus a smaller timestep alone is not a demonstrated remedy. The first
+failed density is not a central collapse in either case.
+
+\IfFileExists{\PlanOutput/2_both_rt0_zoom.pdf}{
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{\PlanOutput/2_both_rt0_zoom.pdf}
+\caption{Accepted history before the isolated combined-formation failure.
+The last plotted sample precedes the final accepted step because of the
+20-step output stride. The failure occurs in the dilute outer binary shell,
+not at the plotted core. These partial curves must not be interpreted as
+a completed long-time solution.}
+\end{figure}}{}
+
+\section{Remaining checks}
+The campaign is still running. All terminal cases, including failures,
+remain in its manifest and plots; no failed case is silently restarted
+or counted as a $170\,t_{\rm rh,0}$ result. No-source models can also reach
+the density ceiling in finite time, and continuum predictions after the
+core falls below roughly $10^3$ objects require physical caution.
+
+The loss of local density resolution prevents completion of the tidal and
+capture runs. Preserving tiny shell masses
+without subtracting nearly equal cumulative totals, or explicitly treating
+vacuum/inactive outer cells, would change the numerical implementation.
+Neither has been applied under the instruction to leave solver internals
+unchanged. A density floor would modify mass and boundary physics and is
+not a validated substitute. The remaining non-failing histories, resolution
+checks, late contraction analysis and CMC comparison are still pending.
+
+\paragraph{Reproducibility.}
+Campaign initialization is commit \texttt{e613744}; the launched manifest
+records revision \texttt{019c9a6} and the executable hash. Build with
+\texttt{make output/run\_plan}, run \texttt{script/run\_plan.py}, and
+plot with \texttt{script/plot\_plan.py}. The failure runner is built with
+\texttt{make output/diagnose\_plan}. All generated data stay outside Git.
+\end{document}
