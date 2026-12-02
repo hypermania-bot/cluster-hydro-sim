@@ -373,8 +373,45 @@ requested horizon; there are no fitted time or density shifts.}
 The separate no-binary DM control reaches its density ceiling at
 $10.970732\,t_{\rm rh,0}$ with unchanged total mass, rather than a
 regular post-collapse branch. The primordial and three-body-only DM
-controls remain in progress. Supplemental runs retain separate manifests
+controls fail at $10.97326$ and $11.39438\,t_{\rm rh,0}$ respectively;
+both include many changing states at identical stored times before
+termination. These tails are not resolved physical evolution.
+Supplemental runs retain separate manifests
 and do not overwrite the main campaign's queued or terminal records.
-The paired plot is reproducible with \texttt{script/compare\_plan\_dm.py},
-passing the no-DM and DM case directories and an output directory.
+Use \path{script/compare_plan_dm.py} with the two case directories
+and an output directory to reproduce the paired plot.
+
+\section{Completed weak-tide example}
+The no-DM case with both formation channels and initial
+$r_{J,0}=50a$ reaches $170.000093\,t_{\rm rh,0}$ without repeated
+stored times. Its retained mass is $0.956983M_0$, and the maximum
+mass-plus-escape residual is $7.35\times10^{-10}M_0$. The moving cutoff
+shrinks to $49.2725a$. The model forms $54347.5$ binaries and retains
+$54049.3$, compared with $54306.9$ formed and retained in isolation.
+The single-star central density peaks at $9.82072\,t_{\rm rh,0}$ and
+ends at $\hat\rho_{s,c}=0.0176814$. After $50\,t_{\rm rh,0}$ the saved
+central density decreases and the fixed-initial half-mass radius
+increases throughout; this case shows no late recontraction.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{output/plan500_roundoff_remaining/plots/3d_both_rt50_vs_isolated.pdf}
+\caption{Completed isolated and weak-tide cases with both formation
+channels and negligible DM. Central densities use their initial values;
+both runs use the same initial stellar relaxation-time convention.
+Tidal loss changes the outer mass budget, while the central density
+history stays close to the isolated case. The figure uses the shared
+\texttt{group\_figure} routine in \path{script/plot_plan.py}.}
+\label{fig:tidal50_capture}
+\end{figure}
+
+\paragraph{Campaign status.}
+The detached continuation is still running. At the latest coverage
+inspection there are 36 terminal cases, six running, twelve unstarted
+and four interrupted cases requiring fresh runs. Only three primary
+cases have reached the horizon. Terminal records include numerical
+failures and density ceilings, not just successful long-time runs.
+Interrupted outputs are preserved separately; the cause of the earlier
+controller's disappearance is unestablished. The full requested campaign
+is therefore still incomplete.
 \end{document}
