@@ -16,6 +16,14 @@ def validate_match(no_dm, dm):
         raise ValueError('initial settings differ beyond DM mass ratio')
 
 
+def comparison_figure(items,horizon):
+    fig=group_figure(items,'Same stellar number and binary prescription; varying DM',horizon)
+    # Show conservation on the physical mass scale, not a 1e-11 offset axis.
+    fig.axes[2].set_ylim(0,max(1.05,*(1.05*max(item[1][:,2]/item[1][0,2]) for item in items)))
+    fig.axes[1].set_ylim(bottom=0)
+    return fig
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('no_dm',type=Path);ap.add_argument('dm',type=Path)
@@ -28,7 +36,7 @@ def main():
         items.append((label,h,c,status));results[label]=summary(path,h,c,status)
     horizon=min(170.,*(item[1][-1,1] for item in items))
     args.output.mkdir(parents=True,exist_ok=True)
-    fig=group_figure(items,'Same stellar number and binary prescription; varying DM',horizon)
+    fig=comparison_figure(items,horizon)
     fig.savefig(args.output/'comparison.pdf');plt.close(fig)
     results['shared_horizon_trh']=horizon
     results['normalization']='Each run uses its initial stellar relaxation time and central stellar density; no fitted shifts.'
