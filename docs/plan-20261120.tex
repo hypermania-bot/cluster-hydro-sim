@@ -297,4 +297,43 @@ energy), exactly as before this outer-shell repair. Those failures
 therefore require a separate diagnosis. Other histories
 remain incomplete; no conclusion about their late recontraction is yet
 warranted.
+
+\section{Isolated equal-mass DM case}
+The supplemental 500-zone run with both formation channels and
+$M_d=M_{\star,0}$ reaches $170.000054\,t_{\rm rh,0}$ in 119719 steps.
+It uses the same executable and prescribed settings as the queued case
+4d, including $N_\star=10^6$, no tide and $m_d/m_s=10^{-10}$.
+Its maximum mass-budget residual is $1.48\times10^{-11}$ and it forms
+$110466.2$ binaries, compared with $54306.9$ without DM.
+The central single-star density peaks at $6.62537\,t_{\rm rh,0}$,
+compared with $9.84395\,t_{\rm rh,0}$ without DM. The final code density
+is $0.0253563$. The saved late history shows continuing expansion,
+not renewed central contraction.
+
+Figure~\ref{fig:dm_capture} compares these two completed cases.
+Density is divided by its own initial stellar value, since the
+initializer partitions a fixed total-density normalization between
+stars and DM. Time is the initial stellar relaxation time of each
+model, not a fitted collapse clock. The initial stellar number,
+Plummer scale, formation prescription and conduction multiplier are
+unchanged. This is a comparison of specified DM content, not a claim
+that the two systems have the same total gravitational mass in stellar
+mass units. No resolution check of the DM case has yet been completed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{output/plan_roundoff_dm_comparison/comparison.pdf}
+\caption{Isolated runs with both formation channels, with negligible
+DM or equal initial DM and stellar mass. Both curves reach the full
+requested horizon; there are no fitted time or density shifts.}
+\label{fig:dm_capture}
+\end{figure}
+
+The separate no-binary DM control reaches its density ceiling at
+$10.970732\,t_{\rm rh,0}$ with unchanged total mass, rather than a
+regular post-collapse branch. The primordial and three-body-only DM
+controls remain in progress. Supplemental runs retain separate manifests
+and do not overwrite the main campaign's queued or terminal records.
+The paired plot is reproducible with \texttt{script/compare\_plan\_dm.py},
+passing the no-DM and DM case directories and an output directory.
 \end{document}
