@@ -4,13 +4,14 @@
 \providecommand{\PlanOutput}{output/plan500/plots}
 \title{20 November simulation plan: setup and numerical status}
 \author{}
-\date{2 December 2026 --- campaign in progress}
+\date{2 December 2026 --- all attempted runs terminated}
 \begin{document}
 \maketitle
 \noindent
 We rerun the plan with cumulative-mass realignment, rather than reuse
 the earlier mass-losing trajectories. The requested long-time campaign
-is \emph{not complete}. In particular, two reproducible early failures
+is \emph{not complete}: none of the 58 attempts reached its time horizon.
+In particular, two reproducible early failures
 come from unresolved outer-shell mass differences, as described below.
 No solver operator has been modified for this campaign.
 
@@ -146,9 +147,10 @@ choice and label both values on the overlay. We do not fit or shift
 time, radius or binary number. Published curves are extracted from the
 original PDF vector paths and its axis coordinates. In particular,
 raw binary counts must not be interpreted as a matched-$N$ test.
-The three-body-only HydroSim history has already passed $26\,t_{\rm rh,0}$;
-its later oscillations are still evolving. The plotted history is a
-snapshot of an incomplete run, not the final campaign result.
+The three-body-only HydroSim history reaches $48.7901\,t_{\rm rh,0}$ at
+500 zones, then fails by shell crossing. A 1000-zone control reaches
+$45.1129\,t_{\rm rh,0}$ before an invalid conduction energy change.
+The plotted histories are partial solutions, not completed long-time runs.
 
 \IfFileExists{output/plan500/cmc_comparison/fig2_early.pdf}{
 \begin{figure}[ht]
@@ -162,12 +164,43 @@ The no-formation HydroSim model reaches its density ceiling; formation
 continues beyond the displayed interval.}
 \end{figure}}{}
 
-\section{Remaining checks}
-The campaign is still running. All terminal cases, including failures,
-remain in its manifest and plots; no failed case is silently restarted
-or counted as a $170\,t_{\rm rh,0}$ result. No-source models can also reach
-the density ceiling in finite time, and continuum predictions after the
-core falls below roughly $10^3$ objects require physical caution.
+\section{Terminal results and remaining work}
+All 58 cases have terminated: four reach the density ceiling, 44 fail
+with nonfinite states, four with shell crossing, four with a failed
+relaxation solve and two with invalid conduction energy changes. No case
+reaches $170\,t_{\rm rh,0}$. These failure categories are not interchangeable:
+the outer-shell mechanism was directly replayed for the two cases above,
+not proven to explain every late-time failure.
+
+The table gives terminal accepted times in units of $t_{\rm rh,0}$ at
+$\gamma=0.01$. Superscripts indicate the reason: D (density ceiling),
+N (nonfinite state), X (shell crossing), S (relaxation solve), and
+C (invalid conduction energy). The isolated no-binary controls at
+$\gamma=0.1,0.4$ reach their density ceilings at 12.4742 and 11.1336,
+compared with 15.5926 at $\gamma=0.01$. Thus $\gamma=0.01$ is the closest
+of these three collapse clocks to the published CMC value near 17,
+without a fitted conduction multiplier. This does not establish a fit
+of the entire density history.
+
+\IfFileExists{\PlanOutput/campaign_results.tex}{\input{\PlanOutput/campaign_results.tex}}{}
+
+All effective parameter records were audited: stellar number, initial
+binary fraction and formation flag, DM normalization, common tidal radii,
+tidal rate, target time, Coulomb-log normalization and unscaled conduction
+coefficients agree with the specified campaign. The tested solver matches
+merged upstream revision \texttt{2fe3262}. The largest total mass-budget
+residual in the isolated 500-zone three-body history is
+$8.21\times10^{-12}$, so conserving total mass has not cured its late
+failure. Strong stripping is also present: the $r_{J,0}=2a$ three-body
+case retains only $3.4\times10^{-6}$ of its initial mass near termination.
+
+Before collapse, the 500/1000-zone maximum differences through
+$14\,t_{\rm rh,0}$ are 2.09\% in central stellar density, 0.535\% in
+dispersion squared and 0.603\% in the fixed-initial half-mass radius.
+Post-bounce phase agreement is not established by these early comparisons.
+No failed case was silently restarted or counted as a completed run.
+The no-heating models can undergo finite-time collapse, while continuum
+predictions below roughly $10^3$ core objects require physical caution.
 
 The loss of local density resolution prevents completion of the tidal and
 capture runs. Preserving tiny shell masses
@@ -175,8 +208,11 @@ without subtracting nearly equal cumulative totals, or explicitly treating
 vacuum/inactive outer cells, would change the numerical implementation.
 Neither has been applied under the instruction to leave solver internals
 unchanged. A density floor would modify mass and boundary physics and is
-not a validated substitute. The remaining non-failing histories, resolution
-checks, late contraction analysis and completed CMC comparison are still pending.
+not a validated substitute. Approval for a numerical change is needed
+before rerunning the affected cases. Diagnosing the distinct late failures,
+testing the repaired scheme and completing the requested long-time
+comparison remain outstanding. None of those steps is replaced by the
+partial plots in this note.
 
 \paragraph{Reproducibility.}
 Campaign initialization is commit \texttt{e613744}; the launched manifest
