@@ -405,6 +405,35 @@ history stays close to the isolated case. The figure uses the shared
 \label{fig:tidal50_capture}
 \end{figure}
 
+\section{Late stripping at intermediate tidal radius}
+The no-DM model with both formation channels and $r_{J,0}=20a$
+fails the shell-ordering check at $164.11583\,t_{\rm rh,0}$, before
+the requested horizon. Its retained mass falls from $0.88367M_0$ at
+$50\,t_{\rm rh,0}$ to $0.58237M_0$ at 100 and $0.13689M_0$ at 150.
+The final retained fraction is $1.5864\times10^{-5}$, approximately
+16 initial stellar constituents; only 7.93 binaries remain. The model
+forms 52635.5 binaries over its history. Its maximum mass-plus-escape
+residual is $1.13\times10^{-9}M_0$, and no changing-state repeated-time
+records occur before failure.
+
+This history shows late stripping and declining central density,
+not evidence of late central recontraction. The central stellar density
+falls from 0.21019 at 50 to 0.0044917 at 150, and the estimated core
+population falls below 1000 at $161.93497\,t_{\rm rh,0}$.
+The late continuum description is therefore poorly populated. The
+shell-crossing endpoint is a numerical failure, not a validated physical
+dissolution time. Fixed-initial mass radii cease to exist when the
+retained stellar mass drops below the corresponding initial fraction;
+their missing values must not be filled by extrapolation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{output/plan500_roundoff_interrupted_replays/plots/3d_both_rt20.pdf}
+\caption{Both formation channels with $r_{J,0}=20a$, negligible DM and
+mass-scaled tidal stripping. The plotted history ends at the last accepted
+step before a shell-crossing failure, not at the requested horizon.}
+\end{figure}
+
 \paragraph{Campaign status.}
 Seven primary runs now reach the requested horizon: isolated models with
 both formation channels, with and without DM; no-DM tidal models with
@@ -419,9 +448,8 @@ or failed three-body-only and primordial cases. The completed tidal
 models have mass-plus-escape residuals below $1.62\times10^{-9}M_0$;
 this is not an energy-conservation claim.
 
-The detached continuation is still running. At the latest coverage
-inspection there are 53 terminal cases and five running, including fresh
-runs of the four interrupted cases. Seven primary
+The remaining reruns are still running. At the latest coverage
+inspection there are 56 terminal cases and two running. Seven primary
 cases have reached the horizon. Terminal records include numerical
 failures and density ceilings, not just successful long-time runs.
 Interrupted outputs are preserved separately; the cause of the earlier
