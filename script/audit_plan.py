@@ -27,6 +27,16 @@ def audit(root):
     records=json.loads((root/'results.json').read_text())
     if len(records)!=58 or {r['case']['name'] for r in records}!=set(expected):
         raise ValueError('missing or duplicated terminal case records')
+    return audit_records(root,records,manifest)
+
+
+def audit_records(root,records,manifest):
+    """Audit terminal attempts in one directory, including partial campaigns.
+
+    Coverage and live-process checks are the responsibility of collect_plan.
+    This function does not infer scientific completion from terminal status.
+    """
+    expected={c['name']:c for c in cases()}
     results={}
     alpha=2*math.erf(math.sqrt(1.5))-2*math.exp(-1.5)*math.sqrt(6/math.pi)
     c2base=math.sqrt(2)/9*alpha*.45
@@ -74,7 +84,7 @@ def audit(root):
     return dict(cases=results,status_counts=dict(counts),case_count=len(results),
                 time_horizon_reached=counts['final_time'],
                 all_requested_settings_verified=True,
-                goal_complete=counts['final_time']==58,
+                goal_complete=False,
                 executable_sha256=manifest['executable_sha256'],revision=manifest['revision'])
 
 
