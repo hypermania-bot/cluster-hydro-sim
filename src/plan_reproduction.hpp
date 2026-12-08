@@ -209,8 +209,10 @@ struct PlanObserver {
        <<s.totalTime*param.time_unit_over_trh<<"\nfirst_core_time_trh="<<first_core_time<<'\n';
   }
 };
-inline void runPlan(const std::string& directory,const PlanInitialParam& initial,
-                         double final_trh=170,double tolerance=1e-3,double stop_density=1e20) {
+template<class InitialParam>
+inline void runPlan(const std::string& directory,const InitialParam& initial,
+                         double final_trh=17,double tolerance=1e-3,double stop_density=1e20,
+                         long long max_steps=1000000) {
   if(std::filesystem::exists(directory)||final_trh<=0||tolerance<=0 ||
      !std::isfinite(stop_density) || stop_density<=1)
     throw std::invalid_argument("choose fresh output and positive evolution controls");
@@ -218,7 +220,7 @@ inline void runPlan(const std::string& directory,const PlanInitialParam& initial
   auto units=initializePlan(s,initial);
   s.param.Deltat=1e-6;s.param.max_timestep=.01;s.param.u_change_tolerance=tolerance;
   s.param.maxTime=final_trh/units.time_unit_over_trh;
-  s.param.StopDensity=stop_density;s.param.maxSteps=10000000;
+  s.param.StopDensity=stop_density;s.param.maxSteps=max_steps;
   const std::string dir=directory+"/";
   std::filesystem::create_directories(dir+"initialization");
   std::filesystem::create_directories(dir+"observer");

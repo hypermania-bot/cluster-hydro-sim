@@ -1,6 +1,28 @@
-#include "../src/plan_reproduction.hpp"
+#include "../src/plan_december.hpp"
 
 int main() {
+  for(double dm:{0.,1.})for(int model=0;model<4;++model) {
+    DecemberInitialParam p;p.zones=32;p.dm_ratio=dm;p.model=model;
+    p.single_number=dm?1e6:1e8;p.primordial_number_fraction=dm?1e-4:1e-6;
+    ThreeFluidSim s;auto u=initializePlan(s,p);
+    auto close=[](double a,double b) {
+      if(std::abs(a/b-1)>1e-12)throw std::runtime_error("December parameter mismatch");
+    };
+    const double ns=s.Menc[FS].tail(1)[0]/s.param.ms;
+    const double nb=s.Menc[FB].tail(1)[0]/s.param.mb;
+    close(ns,p.single_number);
+    if(dm) {
+      close(s.Menc[FD].tail(1)[0]/s.param.md,1e7);
+      close(s.Menc[FD].tail(1)[0],s.Menc[FS].tail(1)[0]);
+    }
+    if(model==1)close(nb/(ns+nb),p.primordial_number_fraction);
+    const double n=ns+nb+(dm?1e7:0);
+    close(u.cmc_log,std::log(.01*n));
+    const double crossing=std::sqrt(std::pow(u.half_mass_radius,3)/u.initial_mass);
+    const double trh=.138*n/std::log(.01*n)*crossing;
+    const double t0=1/(3*s.param.ms*u.reference_log);
+    close(u.time_unit_over_trh,t0/trh);
+  }
   for(int model=0;model<4;++model)for(double dm:{0.,1.})for(double rt:{0.,2.}) {
     PlanInitialParam p;p.zones=32;p.model=model;p.dm_ratio=dm;p.tidal_radius=rt;
     ThreeFluidSim s;auto u=initializePlan(s,p);
