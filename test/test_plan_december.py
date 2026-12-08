@@ -10,9 +10,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'script'))
 from plan_december import cases, physical_units
 from run_december import command
 from plot_output import read_parameters
+from audit_december import audit_case
+from unittest.mock import patch
 
 
 class DecemberPlanTests(unittest.TestCase):
+    def test_audit_rejects_wrong_single_count(self):
+        case=cases()[0]
+        first=np.ones(17);first[1]=1e6
+        def params(path):
+            if path.name=='initialization':return {'single_number':1e8}
+            return {'ms':1}
+        with patch('audit_december.read_parameters',side_effect=params), patch('audit_december.np.fromfile',return_value=first):
+            with self.assertRaises(ValueError):
+                audit_case(Path('wrong_count'),case)
+
     def test_runner_serialization_and_step_cap(self):
         root = Path(__file__).resolve().parents[1]
         env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1')
