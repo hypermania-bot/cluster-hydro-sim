@@ -3,6 +3,37 @@ import fitz
 import numpy as np
 COLORS={"no_binary":"#fd420f","formation":"#0699f2"}
 
+def extract_density_reference(pdf,output):
+    """Fig.3 raster calibration from published ticks, not a simulation fit.
+
+    Hidden overlapping envelope segments are not reconstructed.
+    """
+    result={}
+    with fitz.open(pdf) as doc:
+        pix=fitz.Pixmap(doc,doc[13].get_images()[0][0])
+        if (pix.width,pix.height)!=(875,737):
+            raise ValueError('unexpected Fig.3 raster dimensions')
+        rgb=np.frombuffer(pix.samples,dtype=np.uint8).reshape(737,875,pix.n)[:,:,:3]
+        r,g,b=np.moveaxis(rgb,-1,0)
+        masks=[(r<100)&(g>80)&(g<180)&(b>170),
+               (r>200)&(g>30)&(g<150)&(b<60),
+               (r>30)&(r<130)&(g>150)&(b>100)&(b<220)]
+        for i,mask in enumerate(masks):
+            mask[500:,:340]=False
+            if i==0:mask[:,440:]=False
+            if i==1:mask[:,330:]=False
+            points=[(x,np.median(np.flatnonzero(mask[:,x])))
+                    for x in range(20,860) if np.any(mask[:,x])]
+            p=np.array(points)
+            result[f'density{i}']=np.column_stack((10.**((p[:,0]-733)/95.1666667),
+                                                   10.**(14-(p[:,1]-40)/38.6666667)))
+        clip=fitz.Rect(325,415,568,642)
+        with fitz.open() as crop:
+            page=crop.new_page(width=clip.width,height=clip.height)
+            page.show_pdf_page(page.rect,doc,13,clip=clip)
+            crop.save(output/'rodriguez_fig3_original.pdf')
+    return result
+
 def extract_reference(pdf,output):
     """Coordinates in PDF points from the ORIGINAL major ticks and panel edges.
 
@@ -49,5 +80,4 @@ def extract_reference(pdf,output):
             cropped.save(output/'rodriguez_fig2_original.pdf')
     np.savez(output/'reference_vectors.npz',**result)
     return result
-
 

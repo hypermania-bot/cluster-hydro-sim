@@ -1,12 +1,28 @@
 import sys
 from pathlib import Path
 import unittest
+import tempfile
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'script'))
 from plot_december import retained_prefix
+from rodriguez_reference import extract_density_reference
 
 
 class PrefixTests(unittest.TestCase):
+    def test_published_density_extraction(self):
+        root=Path(__file__).resolve().parents[1]
+        paper=root.parents[1]/'References/Rodriguez_2022_ApJS_258_22.pdf'
+        if not paper.exists():
+            self.skipTest('optional published PDF not distributed in repository')
+        with tempfile.TemporaryDirectory(dir=root/'output') as tmp:
+            curves=extract_density_reference(paper,Path(tmp))
+            self.assertEqual(len(curves),3)
+            for curve in curves.values():
+                self.assertGreater(len(curve),30)
+                self.assertTrue(np.all(np.isfinite(curve)))
+                self.assertTrue(np.all(curve>0))
+                self.assertTrue(np.all(np.diff(curve[:,0])>0))
+
     def test_preserve_successful_initial_part(self):
         h=np.ones((5,27));h[:,0]=[0,1,2,2,2]
         c=np.ones((5,17));c[3:,4]=9
