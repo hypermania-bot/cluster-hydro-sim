@@ -3,6 +3,7 @@ import unittest
 import os
 import subprocess
 import tempfile
+import numpy as np
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'script'))
@@ -28,6 +29,11 @@ class DecemberPlanTests(unittest.TestCase):
                 self.assertEqual(initial['single_number'], c['single_number'])
                 self.assertEqual(initial['dm_particle_ratio'], .1)
                 self.assertEqual(param['maxSteps'], 2)
+                snapshots=np.fromfile(target/'density_profile_times.dat',dtype='<f8').reshape(-1,4)
+                self.assertEqual(snapshots[0,2],0)
+                profile=np.fromfile(target/'density_profile0.dat',dtype='<f8').reshape(-1,9)
+                self.assertEqual(profile.shape,(32,9))
+                self.assertEqual(profile[0,1],snapshots[0,3])
                 self.assertTrue((target/'status.txt').read_text().startswith('step_limit\n'))
 
     def test_coverage(self):

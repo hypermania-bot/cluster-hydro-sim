@@ -23,6 +23,7 @@ struct PlanObserverParam {
   double half_mass_radius=1/std::sqrt(std::pow(2.,2./3.)-1);
   std::array<double,13> profile_times={0,.1,1,5,10,15,17,20,30,50,100,150,170};
   long long history_stride=20;
+  double density_snapshot_factor=0; // Zero disables density-triggered profiles.
 };
 inline PlanObserverParam initializePlan(ThreeFluidSim& s,const PlanInitialParam& p) {
   if(p.zones<8 || p.model<0 || p.model>3 || p.stellar_number<=1000 ||
@@ -74,6 +75,8 @@ struct PlanObserver {
   std::ofstream rates,profile_times,components;
   std::string directory;
   int next_profile=0;
+  int next_density_profile=0;
+  double next_profile_density=0;
   double prior_time=0;
   double first_core_time=-1;
   std::array<double,NF> lost_mass{},previous_sink_rate{},previous_mass{},initial_component_mass{};
@@ -90,6 +93,15 @@ struct PlanObserver {
     components.exceptions(std::ios::failbit|std::ios::badbit);
   }
   void operator()(const ThreeFluidSim& s) {observe(s,false);}
+  void saveProfile(const ThreeFluidSim& s,const std::string& filename) const {
+    std::ofstream profile(directory+filename,std::ios::binary);
+    profile.exceptions(std::ios::failbit|std::ios::badbit);
+    for(int i=0;i<s.param.N;++i) {
+      const double values[]={s.R[FS][i],s.Rho[FS][i],s.Rho[FB][i],s.U[FS][i],s.U[FB][i],
+                             s.Menc[FS][i]+s.Menc[FB][i],s.Rho[FD][i],s.U[FD][i],s.Menc[FD][i]};
+      profile.write(reinterpret_cast<const char*>(values),sizeof(values));
+    }
+  }
   void observe(const ThreeFluidSim& s,bool force_write) {
     double ms=s.Menc[FS][s.param.N-1],mb=s.Menc[FB][s.param.N-1];
     double mass=ms+mb+s.Menc[FD][s.param.N-1],kinetic=0,potential=0,enclosed=0;
@@ -123,7 +135,8 @@ struct PlanObserver {
     prior_time=s.totalTime;
     const bool due_profile=next_profile<int(param.profile_times.size()) &&
       s.totalTime*param.time_unit_over_trh>=param.profile_times[next_profile];
-    if(!force_write && s.step%param.history_stride!=0 && !due_profile)return;
+    const bool due_density=param.density_snapshot_factor>1 && s.Rho[FS][0]>=next_profile_density;
+    if(!force_write && s.step%param.history_stride!=0 && !due_profile && !due_density)return;
     if(last_written_step==s.step)return;
     last_written_step=s.step;
     const double rate_factor=.0009373511756007407*4*std::numbers::pi*s.param.ms/
@@ -182,14 +195,16 @@ struct PlanObserver {
     comp[13]=actual_births;comp[14]=rt;comp[15]=mass_error;
     comp[16]=previous_mass[FD]+lost_mass[FD]-initial_component_mass[FD];
     components.write(reinterpret_cast<const char*>(comp.data()),sizeof(comp));
+    if(due_density) {
+      saveProfile(s,"density_profile"+std::to_string(next_density_profile)+".dat");
+      std::ofstream meta(directory+"density_profile_times.dat",std::ios::binary|std::ios::app);
+      meta.exceptions(std::ios::failbit|std::ios::badbit);
+      const double values[]={double(next_density_profile++),s.totalTime,row[1],s.Rho[FS][0]};
+      meta.write(reinterpret_cast<const char*>(values),sizeof(values));
+      next_profile_density=s.Rho[FS][0]*param.density_snapshot_factor;
+    }
     while(next_profile<int(param.profile_times.size()) && row[1]>=param.profile_times[next_profile]) {
-      std::ofstream profile(directory+"profile"+std::to_string(next_profile)+".dat",std::ios::binary);
-      profile.exceptions(std::ios::failbit|std::ios::badbit);
-      for(int i=0;i<s.param.N;++i) {
-        const double values[]={s.R[FS][i],s.Rho[FS][i],s.Rho[FB][i],s.U[FS][i],s.U[FB][i],
-                               s.Menc[FS][i]+s.Menc[FB][i],s.Rho[FD][i],s.U[FD][i],s.Menc[FD][i]};
-        profile.write(reinterpret_cast<const char*>(values),sizeof(values));
-      }
+      saveProfile(s,"profile"+std::to_string(next_profile)+".dat");
       const double meta[]={double(next_profile),s.totalTime,row[1]};
       profile_times.write(reinterpret_cast<const char*>(meta),sizeof(meta));
       ++next_profile;

@@ -26,5 +26,6 @@ inline PlanObserverParam initializePlan(ThreeFluidSim& s,const DecemberInitialPa
   units.time_unit_over_trh=std::sqrt(units.initial_mass)*units.cmc_log/
     (.414*s.param.ms*number*units.reference_log*std::pow(units.half_mass_radius,1.5));
   units.profile_times={0,.1,.5,1,2,3,4,5,7,9,11,14,17};
+  units.density_snapshot_factor=2;
   return units;
 }
