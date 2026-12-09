@@ -61,6 +61,8 @@ def comparison(items, horizon):
 
 
 def main():
+    # Avoid repeated searches across million-step histories during PDF rendering.
+    plt.rcParams['legend.loc'] = 'upper right'
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('campaign', type=Path)
     args = parser.parse_args()
