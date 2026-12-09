@@ -11,6 +11,22 @@ from plot_december import retained_prefix
 from rodriguez_reference import extract_reference, extract_density_reference
 
 
+def gamma_figure(items, reference):
+    fig,axes=plt.subplots(1,3,figsize=(12,4),sharex=True,sharey=True)
+    for ax,(gamma,h) in zip(axes,items):
+        for k in range(7):
+            a=reference[f'no_binary_r{k}']
+            ax.plot(a[:,0],a[:,1],color='.65',lw=1,label='CMC' if k==0 else None)
+            ax.plot(h[:,1],h[:,13+k],color='black',lw=1,ls='--',
+                    label='HydroSim' if k==0 else None)
+        ax.set(yscale='log',xlim=(0,17.5),ylim=(1e-5,1e2),
+               xlabel=r'$t/t_{\rm rh,0}$',title=rf'$\gamma={gamma}$')
+        ax.legend(loc='lower left',fontsize=8);ax.grid(alpha=.15)
+    axes[0].set_ylabel(r'$r/r_{v,0}$')
+    fig.tight_layout()
+    return fig
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('campaign',type=Path)
@@ -18,6 +34,13 @@ def main():
     args=parser.parse_args()
     out=args.campaign/'cmc_comparison';out.mkdir(exist_ok=True)
     ref=extract_reference(args.paper,out)
+    scans=[]
+    for gamma,name in [(.01,'1a_none_rt0'),(.1,'1a_none_gamma0.1'),(.4,'1a_none_gamma0.4')]:
+        h,c,r,_=load_case(args.campaign/name)
+        h,_,_,_=retained_prefix(h,c,r)
+        scans.append((gamma,h))
+    fig=gamma_figure(scans,ref)
+    fig.savefig(out/'gamma_scan.pdf');plt.close(fig)
     fig,axes=plt.subplots(2,1,figsize=(8,7),sharex=True,
                           gridspec_kw={'height_ratios':[3,1]})
     histories={}

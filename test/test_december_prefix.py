@@ -7,9 +7,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'script'))
 from plot_december import retained_prefix
 from rodriguez_reference import extract_density_reference
 from summarize_december import table_row
+from plot_december_cmc import gamma_figure
+import matplotlib.pyplot as plt
 
 
 class PrefixTests(unittest.TestCase):
+    def test_gamma_scan_has_shared_axes_and_all_radii(self):
+        h=np.ones((3,27));h[:,1]=[0,1,2]
+        reference={f'no_binary_r{k}':np.array([[0,1],[2,2]]) for k in range(7)}
+        fig=gamma_figure([(g,h) for g in (.01,.1,.4)],reference)
+        self.assertEqual(len(fig.axes),3)
+        for ax in fig.axes:
+            self.assertEqual(len(ax.lines),14)
+            self.assertEqual(ax.get_xlim(),(0,17.5))
+            self.assertEqual(ax.get_yscale(),'log')
+        plt.close(fig)
+
     def test_table_reports_retained_endpoint(self):
         case={'name':'4b_primordial_rt5','units':{'trh_gyr':2}}
         result={'status':'failed: relaxation','last_time_trh':3,
