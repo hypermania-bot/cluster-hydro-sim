@@ -6,9 +6,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'script'))
 from plot_december import retained_prefix
 from rodriguez_reference import extract_density_reference
+from summarize_december import table_row
 
 
 class PrefixTests(unittest.TestCase):
+    def test_table_reports_retained_endpoint(self):
+        case={'name':'4b_primordial_rt5','units':{'trh_gyr':2}}
+        result={'status':'failed: relaxation','last_time_trh':3,
+                'final_retained_mass':.5,'formed_binaries':0}
+        row=table_row(case,result)
+        self.assertIn('failed & 3 & 6 & 0.5 & 0',row)
+        self.assertIn(r'4b\_primordial\_rt5',row)
+
     def test_published_density_extraction(self):
         root=Path(__file__).resolve().parents[1]
         paper=root.parents[1]/'References/Rodriguez_2022_ApJS_258_22.pdf'
