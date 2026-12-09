@@ -1,5 +1,13 @@
 # Cluster Hydro Simulation
 
+## December campaign (branch `hydrosim_20261209`)
+
+Start with [the reproduction and handoff guide](docs/campaign-20261203.md).
+It specifies all 26 configurations, build/run/plot/report commands, parameter
+provenance, and unresolved numerical limitations. The [LaTeX report source](docs/plan-20261203.tex)
+records the results; simulation data and generated PDFs are not stored in Git.
+The December setup supersedes the November settings below for this campaign.
+
 ## 20 November campaign
 
 Build `make output/run_plan` and run
