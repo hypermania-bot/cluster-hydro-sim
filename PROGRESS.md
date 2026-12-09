@@ -17,3 +17,9 @@ explicit inventory/order tests prevent that omission recurring.
 The requested upstream destination is `hypermania:hydrosim_20261209`, not main.
 The bot has pull-only access upstream, so branch creation was denied; PR #21
 is draft pending creation of that upstream branch and subsequent retargeting.
+
+Follow-up to `7e60f40`: time-evolution plots lacked a physical-time axis.
+Added linked top Gyr axes using the manifest initial relaxation time, with
+tests for forward conversion and changing axis limits. Grouped curves must
+share a clock; radial-density plots label snapshot Gyr values rather than
+incorrectly mapping radius to time. No simulation or physical settings changed.

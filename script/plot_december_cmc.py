@@ -7,11 +7,11 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from plot_plan import load_case
-from plot_december import retained_prefix
+from plot_december import retained_prefix, add_gyr_axis
 from rodriguez_reference import extract_reference, extract_density_reference
 
 
-def gamma_figure(items, reference):
+def gamma_figure(items, reference, trh_gyr):
     fig,axes=plt.subplots(1,3,figsize=(12,4),sharex=True,sharey=True)
     for ax,(gamma,h) in zip(axes,items):
         for k in range(7):
@@ -22,6 +22,7 @@ def gamma_figure(items, reference):
         ax.set(yscale='log',xlim=(0,17.5),ylim=(1e-5,1e2),
                xlabel=r'$t/t_{\rm rh,0}$',title=rf'$\gamma={gamma}$')
         ax.legend(loc='lower left',fontsize=8);ax.grid(alpha=.15)
+        add_gyr_axis(ax, trh_gyr)
     axes[0].set_ylabel(r'$r/r_{v,0}$')
     fig.tight_layout()
     return fig
@@ -34,12 +35,14 @@ def main():
     args=parser.parse_args()
     out=args.campaign/'cmc_comparison';out.mkdir(exist_ok=True)
     ref=extract_reference(args.paper,out)
+    manifest=json.loads((args.campaign/'manifest.json').read_text())
+    trh_gyr=next(c['units']['trh_gyr'] for c in manifest['cases'] if c['name']=='1a_none_rt0')
     scans=[]
     for gamma,name in [(.01,'1a_none_rt0'),(.1,'1a_none_gamma0.1'),(.4,'1a_none_gamma0.4')]:
         h,c,r,_=load_case(args.campaign/name)
         h,_,_,_=retained_prefix(h,c,r)
         scans.append((gamma,h))
-    fig=gamma_figure(scans,ref)
+    fig=gamma_figure(scans,ref,trh_gyr)
     fig.savefig(out/'gamma_scan.pdf');plt.close(fig)
     fig,axes=plt.subplots(2,1,figsize=(8,7),sharex=True,
                           gridspec_kw={'height_ratios':[3,1]})
@@ -61,6 +64,7 @@ def main():
     axes[1].set_yscale('symlog',linthresh=2)
     axes[1].set(ylabel='Retained binaries',xlabel=r'$t/t_{\rm rh,0}$')
     for ax in axes:ax.set_xlim(0,17.5);ax.grid(alpha=.2)
+    for ax in axes:add_gyr_axis(ax,trh_gyr)
     fig.suptitle(r'Initial $N_s=10^8$: no fitted time or radius shift')
     fig.tight_layout();fig.savefig(out/'fig2_overlay.pdf');plt.close(fig)
 
@@ -76,7 +80,7 @@ def main():
         p=np.fromfile(path/f'density_profile{int(meta[j,0])}.dat',dtype='<f8').reshape(-1,9)
         ax.loglog(a[:,0],a[:,1],color=color,label=f'CMC snapshot {i+1}')
         ax.loglog(p[:,0]/rv,p[:,1]/rho_vir,'--',color=color,
-            label=f'HydroSim t={meta[j,2]:.7f}')
+            label=f'HydroSim t={meta[j,2]:.7f} t_rh ({meta[j,2]*trh_gyr:.5f} Gyr)')
         matches.append(dict(reference_central_density=float(target),
             hydro_central_density=float(meta[j,3]/rho_vir),time_trh=float(meta[j,2]),
             profile_index=int(meta[j,0])))

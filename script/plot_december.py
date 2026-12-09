@@ -15,6 +15,18 @@ from matplotlib.backends.backend_pdf import PdfPages
 from plot_plan import load_case, summary, case_figure, FRACTIONS
 
 
+def add_gyr_axis(ax, trh_gyr, label='Time [Gyr]'):
+    """Convert the dimensionless bottom time axis using the initial clock."""
+    if not np.isfinite(trh_gyr) or trh_gyr <= 0:
+        raise ValueError('initial relaxation time must be positive and finite')
+    top = ax.secondary_xaxis('top', functions=(lambda t: t*trh_gyr,
+                                               lambda t: t/trh_gyr))
+    top.set_xlabel(label)
+    if ax.get_title():
+        ax.set_title(ax.get_title(), pad=42)
+    return top
+
+
 def retained_prefix(h, c, r):
     changed = np.any(c[1:, 1:10] != c[:-1, 1:10], axis=1)
     bad = np.flatnonzero((np.diff(h[:, 0]) <= 0) & changed) + 1
@@ -26,6 +38,9 @@ def retained_prefix(h, c, r):
 
 def comparison(items, horizon):
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    clocks = [item[0]['units']['trh_gyr'] for item in items]
+    if not np.allclose(clocks, clocks[0], rtol=1e-12, atol=0):
+        raise ValueError('comparison curves require the same physical time conversion')
     colors = ['black', '#2878b5', '#d95319']
     for (case, h, c), color, style in zip(items, colors, ['-', '--', '-.']):
         label = 'isolated' if not case['rt'] else rf'$r_{{t,0}}/a={case["rt"]}$'
@@ -40,6 +55,7 @@ def comparison(items, horizon):
     for ax in axes:
         ax.set(xlim=(0, horizon), xlabel=r'$t/t_{\rm rh,0}$')
         ax.legend(fontsize=8);ax.grid(alpha=.15)
+        add_gyr_axis(ax, clocks[0])
     fig.tight_layout()
     return fig
 
@@ -69,6 +85,10 @@ def main():
             summaries[case['name']] = result
             loaded.append((case, h, c))
             fig = case_figure(case['name'], h, c, status, case['final_trh'])
+            for ax in fig.axes:
+                add_gyr_axis(ax, case['units']['trh_gyr'])
+            fig.set_size_inches(12, 8.5)
+            fig.tight_layout()
             fig.savefig(out/(case['name']+'.pdf'));atlas.savefig(fig);plt.close(fig)
     for dm, tasks in [(0, (1, 2)), (1, (3, 4))]:
         for model in range(4):
